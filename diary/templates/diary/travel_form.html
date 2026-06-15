@@ -1,0 +1,224 @@
+{% extends 'diary/base.html' %}
+
+{% block title %}{{ action }} путешествие - Дневник Путешествий{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container text-center">
+        <h1><i class="fas fa-plane me-2"></i>{{ action }} путешествие</h1>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body p-5">
+                    <form method="post" enctype="multipart/form-data" id="travelForm" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.errors %}
+                        <div class="alert alert-danger d-flex align-items-start mb-4" role="alert" id="errorSummary">
+                            <i class="fas fa-exclamation-circle me-3 mt-1"></i>
+                            <div>
+                                <strong>Исправьте ошибки:</strong>
+                                <ul class="mb-0 mt-1">
+                                {% for field, errors in form.errors.items %}
+                                    {% for error in errors %}
+                                    <li>
+                                        {% if field == 'title' %}Название
+                                        {% elif field == 'description' %}Описание
+                                        {% elif field == 'location_name' %}Название места
+                                        {% elif field == 'latitude' %}Широта
+                                        {% elif field == 'longitude' %}Долгота
+                                        {% elif field == 'cultural_heritage' %}Места культурного наследия
+                                        {% elif field == 'places_to_visit' %}Места для посещения
+                                        {% elif field == 'mobility_rating' %}Удобство передвижения
+                                        {% elif field == 'safety_rating' %}Безопасность
+                                        {% elif field == 'population_rating' %}Населённость
+                                        {% elif field == 'vegetation_rating' %}Растительность
+                                        {% else %}{{ field }}
+                                        {% endif %} — {{ error }}
+                                    </li>
+                                    {% endfor %}
+                                {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <h5 class="mb-4"><i class="fas fa-info-circle me-2"></i>Основная информация</h5>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Название *</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                            <div class="invalid-feedback d-block">{{ form.title.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Описание *</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="invalid-feedback d-block">{{ form.description.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <hr class="my-4">
+                        <h5 class="mb-4"><i class="fas fa-map-marker-alt me-2"></i>Местоположение</h5>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Название места *</label>
+                            {{ form.location_name }}
+                            {% if form.location_name.errors %}
+                            <div class="invalid-feedback d-block">{{ form.location_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Широта</label>
+                                {{ form.latitude }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Долгота</label>
+                                {{ form.longitude }}
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <h5 class="mb-4"><i class="fas fa-info me-2"></i>Дополнительная информация</h5>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Места культурного наследия</label>
+                            {{ form.cultural_heritage }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Места для посещения</label>
+                            {{ form.places_to_visit }}
+                        </div>
+
+                        <hr class="my-4">
+                        <h5 class="mb-4"><i class="fas fa-star me-2"></i>Оценки</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Удобство передвижения</label>
+                                {{ form.mobility_rating }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Безопасность</label>
+                                {{ form.safety_rating }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Населённость</label>
+                                {{ form.population_rating }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Растительность</label>
+                                {{ form.vegetation_rating }}
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <h5 class="mb-4"><i class="fas fa-camera me-2"></i>Фотографии</h5>
+
+                        {% if images %}
+                        <div class="mb-3">
+                            <label class="form-label">Текущие фотографии</label>
+                            <div class="d-flex flex-wrap gap-3" id="existingPhotos">
+                                {% for img in images %}
+                                <div class="position-relative" id="existing-{{ img.pk }}">
+                                    <img src="{{ img.image.url }}" style="width: 140px; height: 105px; object-fit: cover; border-radius: 10px; border: 2px solid #e8e8f0;" alt="{{ img.caption }}">
+                                    <div class="mt-1" style="width: 140px;">
+                                        <small class="text-muted d-block text-truncate">{{ img.caption|default:"Без подписи" }}</small>
+                                    </div>
+                                    <label class="position-absolute top-0 end-0 m-1" style="cursor: pointer;">
+                                        <input type="checkbox" name="delete_images" value="{{ img.pk }}" class="d-none" onchange="toggleDelete(this)">
+                                        <span class="badge bg-danger rounded-circle delete-badge" style="width: 24px; height: 24px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 12px;">
+                                            <i class="fas fa-times"></i>
+                                        </span>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <small class="text-muted">Нажмите крестик для отметки удаления</small>
+                        </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label">Добавить новые фотографии</label>
+                            <input type="file" name="images" accept="image/*" multiple class="form-control" id="photoInput" onchange="previewPhotos(this)">
+                            <small class="text-muted">Можно выбрать несколько файлов (Ctrl+Клик)</small>
+                        </div>
+
+                        <div id="previewContainer" class="d-flex flex-wrap gap-3 mb-3"></div>
+
+                        <div id="captionsContainer"></div>
+
+                        <hr class="my-4">
+                        
+                        <button type="submit" class="btn btn-primary btn-submit">
+                            <i class="fas fa-save me-2"></i>{{ action }} путешествие
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewPhotos(input) {
+    const container = document.getElementById('previewContainer');
+    const captionsContainer = document.getElementById('captionsContainer');
+    container.innerHTML = '';
+    captionsContainer.innerHTML = '';
+    
+    Array.from(input.files).forEach((file, i) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'position-relative';
+            wrapper.innerHTML = `
+                <img src="${e.target.result}" style="width: 140px; height: 105px; object-fit: cover; border-radius: 10px; border: 2px solid #667eea;">
+                <div class="mt-1">
+                    <input type="text" name="image_captions" class="form-control form-control-sm" placeholder="Подпись" style="width: 140px; font-size: 12px;">
+                </div>
+            `;
+            container.appendChild(wrapper);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function toggleDelete(checkbox) {
+    const badge = checkbox.nextElementSibling;
+    if (checkbox.checked) {
+        badge.classList.remove('bg-danger');
+        badge.classList.add('bg-secondary');
+        badge.style.opacity = '0.5';
+        checkbox.closest('.position-relative').querySelector('img').style.opacity = '0.4';
+    } else {
+        badge.classList.remove('bg-secondary');
+        badge.classList.add('bg-danger');
+        badge.style.opacity = '1';
+        checkbox.closest('.position-relative').querySelector('img').style.opacity = '1';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    var errSummary = document.getElementById('errorSummary');
+    if (errSummary) {
+        errSummary.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+});
+</script>
+{% endblock %}

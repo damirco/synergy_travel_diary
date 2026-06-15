@@ -1,0 +1,83 @@
+{% extends 'diary/base.html' %}
+
+{% block title %}Чат с {{ other_user.get_full_name|default:other_user.username }} - Дневник Путешествий{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex align-items-center">
+            <a href="{% url 'inbox' %}" class="btn btn-outline-light me-3">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <a href="{% url 'user_profile' other_user.username %}" class="text-decoration-none text-white">
+                <i class="fas fa-user-circle me-2"></i>
+                <strong>{{ other_user.get_full_name|default:other_user.username }}</strong>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card" style="max-height: 60vh; overflow-y: auto;" id="chatBox">
+                <div class="card-body p-4">
+                    {% for msg in messages %}
+                    <div class="mb-3 d-flex {% if msg.sender == user %}justify-content-end{% else %}justify-content-start{% endif %}">
+                        <div class="{% if msg.sender == user %}bg-primary text-white{% else %}bg-light{% endif %} rounded-3 p-3" style="max-width: 70%;">
+                            {% if msg.sender != user %}
+                            <small class="fw-bold d-block mb-1">
+                                <a href="{% url 'user_profile' msg.sender.username %}" class="{% if msg.sender == user %}text-white{% else %}text-primary{% endif %} text-decoration-none">
+                                    {{ msg.sender.get_full_name|default:msg.sender.username }}
+                                </a>
+                            </small>
+                            {% endif %}
+                            <p class="mb-1">{{ msg.text|linebreaksbr }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="{% if msg.sender == user %}text-white-50{% else %}text-muted{% endif %}">
+                                    {{ msg.created_at|date:"d.m.Y H:i" }}
+                                    {% if msg.sender == user and msg.is_read %}
+                                    <i class="fas fa-check-double ms-1"></i>
+                                    {% elif msg.sender == user %}
+                                    <i class="fas fa-check ms-1"></i>
+                                    {% endif %}
+                                </small>
+                                <form method="post" action="{% url 'message_delete' msg.pk %}" class="d-inline ms-2" onsubmit="return confirm('Удалить сообщение?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm {% if msg.sender == user %}text-white-50{% else %}text-muted{% endif %}" style="background:none; border:none; padding:0;">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center text-muted py-4">
+                        <p>Начните общение!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-body">
+                    <form method="post" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <input type="text" name="text" class="form-control" placeholder="Напишите сообщение..." required autofocus>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    var chatBox = document.getElementById('chatBox');
+    chatBox.scrollTop = chatBox.scrollHeight;
+</script>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'diary/base.html' %}
+
+{% block title %}Профиль - Дневник Путешествий{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container text-center">
+        <h1><i class="fas fa-user-edit me-2"></i>Редактирование профиля</h1>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-body p-5">
+                    <h5 class="mb-4"><i class="fas fa-user me-2"></i>Личные данные</h5>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.errors %}
+                        <div class="alert alert-danger" id="errorSummary">
+                            <strong>Исправьте ошибки:</strong>
+                            <ul class="mb-0 mt-1">
+                            {% for field, errors in form.errors.items %}
+                                {% for error in errors %}
+                                <li>
+                                    {% if field == 'first_name' %}Имя
+                                    {% elif field == 'last_name' %}Фамилия
+                                    {% elif field == 'email' %}Email
+                                    {% else %}{{ field }}
+                                    {% endif %} — {{ error }}
+                                </li>
+                                {% endfor %}
+                            {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label">Имя</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Фамилия</label>
+                            {{ form.last_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">О себе</label>
+                            {{ form.bio }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Имя пользователя</label>
+                            <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                            <small class="text-muted">Имя пользователя нельзя изменить</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-save me-2"></i>Сохранить
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body p-5">
+                    <h5 class="mb-4"><i class="fas fa-lock me-2"></i>Смена пароля</h5>
+                    <a href="{% url 'password_change' %}" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-key me-2"></i>Изменить пароль
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body p-5">
+                    <h5 class="mb-3"><i class="fas fa-info-circle me-2"></i>Статистика</h5>
+                    <p class="mb-1">Путешествий: <strong>{{ user.travels.count }}</strong></p>
+                    <p class="mb-0">Дата регистрации: <strong>{{ user.date_joined|date:"d.m.Y" }}</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

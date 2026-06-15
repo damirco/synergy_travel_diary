@@ -1,0 +1,37 @@
+{% extends 'diary/base.html' %}
+
+{% block title %}Удалить путешествие - Дневник Путешествий{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container text-center">
+        <h1><i class="fas fa-trash me-2"></i>Удалить путешествие</h1>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body p-5 text-center">
+                    <i class="fas fa-exclamation-triangle fa-3x text-danger mb-4"></i>
+                    <h3>Вы уверены?</h3>
+                    <p class="text-muted">
+                        Вы хотите удалить путешествие "{{ travel.title }}"?<br>
+                        Это действие нельзя отменить.
+                    </p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger me-2">
+                            <i class="fas fa-trash me-1"></i>Да, удалить
+                        </button>
+                        <a href="{% url 'travel_detail' travel.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-times me-1"></i>Отмена
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

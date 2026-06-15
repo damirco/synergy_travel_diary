@@ -1,0 +1,53 @@
+{% extends 'diary/base.html' %}
+
+{% block title %}Регистрация - Дневник Путешествий{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container text-center">
+        <h1><i class="fas fa-user-plus me-2"></i>Регистрация</h1>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card">
+                <div class="card-body p-5">
+                    <form method="post">
+                        {% csrf_token %}
+                        {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ field.label }}</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    {% if field.name == 'username' %}<i class="fas fa-user"></i>
+                                    {% elif field.name == 'email' %}<i class="fas fa-envelope"></i>
+                                    {% else %}<i class="fas fa-lock"></i>{% endif %}
+                                </span>
+                                {{ field }}
+                            </div>
+                            {% if field.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in field.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                            {% if field.help_text %}
+                            <div class="form-text">{{ field.help_text }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-primary btn-submit mb-3">
+                            <i class="fas fa-user-plus me-2"></i>Зарегистрироваться
+                        </button>
+                    </form>
+                    <hr>
+                    <p class="text-center mb-0">
+                        Уже есть аккаунт? <a href="{% url 'login' %}" class="text-decoration-none">Войдите</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

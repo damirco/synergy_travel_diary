@@ -1,0 +1,31 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.home, name='home'),
+    path('register/', views.register_view, name='register'),
+    path('login/', views.login_view, name='login'),
+    path('logout/', views.logout_view, name='logout'),
+    path('travels/', views.travel_list, name='travel_list'),
+    path('travels/create/', views.travel_create, name='travel_create'),
+    path('travels/<int:pk>/', views.travel_detail, name='travel_detail'),
+    path('travels/<int:pk>/edit/', views.travel_edit, name='travel_edit'),
+    path('travels/<int:pk>/delete/', views.travel_delete, name='travel_delete'),
+    path('travels/<int:pk>/images/add/', views.travel_add_image, name='travel_add_image'),
+    path('travels/<int:pk>/images/upload/', views.travel_add_image_inline, name='travel_add_image_inline'),
+    path('travels/<int:pk>/images/<int:image_pk>/delete/', views.travel_delete_image, name='travel_delete_image'),
+    path('travels/<int:pk>/comments/<int:comment_pk>/delete/', views.comment_delete, name='comment_delete'),
+    path('travels/<int:pk>/like/', views.travel_like, name='travel_like'),
+    path('my-travels/', views.my_travels, name='my_travels'),
+    path('user/<str:username>/', views.user_profile, name='user_profile'),
+    path('user/<str:username>/travels/', views.user_travels, name='user_travels'),
+    path('profile/', views.profile_edit, name='profile_edit'),
+    path('profile/password/', views.password_change, name='password_change'),
+    path('messages/', views.inbox, name='inbox'),
+    path('messages/sent/', views.sent_messages, name='sent_messages'),
+    path('messages/<str:username>/', views.conversation, name='conversation'),
+    path('messages/<str:username>/send/', views.send_message, name='send_message'),
+    path('messages/<int:message_pk>/delete/', views.message_delete, name='message_delete'),
+    path('notifications/', views.notifications, name='notifications'),
+    path('notifications/<int:pk>/', views.notification_redirect, name='notification_redirect'),
+]

@@ -1,0 +1,258 @@
+{% extends 'diary/base.html' %}
+{% load user_tags %}
+
+{% block title %}{{ travel.title }} - Дневник Путешествий{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>{{ travel.title }}</h1>
+        <p class="mb-0">
+            <i class="fas fa-user me-1"></i>{% user_link travel.user %} |
+            <i class="fas fa-calendar me-1"></i>{{ travel.created_at|date:"d.m.Y" }}
+        </p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8">
+            {% if images %}
+            <div id="travelCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+                <div class="carousel-inner rounded-3">
+                    {% for image in images %}
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        <img src="{{ image.image.url }}" class="d-block w-100" style="height: 450px; object-fit: cover;" alt="{{ image.caption }}">
+                        {% if image.caption %}
+                        <div class="carousel-caption d-none d-md-block">
+                            <p>{{ image.caption }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if images|length > 1 %}
+                <button class="carousel-control-prev" type="button" data-bs-target="#travelCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#travelCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if images and user == travel.user %}
+            <div class="card mb-4">
+                <div class="card-body py-3">
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for image in images %}
+                        <div class="position-relative" style="width: 120px;">
+                            <img src="{{ image.image.url }}" style="width: 120px; height: 90px; object-fit: cover; border-radius: 8px;" alt="{{ image.caption }}">
+                            <form method="post" action="{% url 'travel_delete_image' travel.pk image.pk %}" class="position-absolute top-0 end-0" onsubmit="return confirm('Удалить фото?')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger rounded-circle" style="width: 24px; height: 24px; padding: 0; font-size: 12px; margin: 2px;">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if user == travel.user %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5><i class="fas fa-camera me-2"></i>Добавить фото</h5>
+                    <form method="post" action="{% url 'travel_add_image_inline' travel.pk %}" enctype="multipart/form-data" class="mt-3">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <input type="file" name="image" accept="image/*" class="form-control" id="photoInput" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="text" name="caption" class="form-control" placeholder="Подпись к фото (необязательно)">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload me-1"></i>Загрузить
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h4><i class="fas fa-info-circle me-2"></i>Описание</h4>
+                    <p>{{ travel.description|linebreaks }}</p>
+                </div>
+            </div>
+
+            {% if travel.cultural_heritage %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h4><i class="fas fa-landmark me-2"></i>Места культурного наследия</h4>
+                    <p>{{ travel.cultural_heritage|linebreaks }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if travel.places_to_visit %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h4><i class="fas fa-map-pin me-2"></i>Места для посещения</h4>
+                    <p>{{ travel.places_to_visit|linebreaks }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h4 class="mb-4"><i class="fas fa-comments me-2"></i>Комментарии ({{ comments.count }})</h4>
+
+                    {% if user.is_authenticated %}
+                    <form method="post" class="mb-4">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            {{ comment_form.text }}
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-1"></i>Отправить
+                        </button>
+                    </form>
+                    {% else %}
+                    <p class="text-muted mb-4">
+                        <a href="{% url 'login' %}">Войдите</a>, чтобы оставить комментарий
+                    </p>
+                    {% endif %}
+
+                    {% for comment in comments %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <a href="{% url 'user_profile' comment.user.username %}" class="fw-bold text-decoration-none">
+                                    {{ comment.user.get_full_name|default:comment.user.username }}
+                                </a>
+                                <small class="text-muted ms-2">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+                            </div>
+                            {% if user == comment.user or user == travel.user %}
+                            <form method="post" action="{% url 'comment_delete' travel.pk comment.pk %}" onsubmit="return confirm('Удалить комментарий?')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        <p class="mt-2 mb-0">{{ comment.text|linebreaks }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">Пока нет комментариев</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="mb-3"><i class="fas fa-map-marker-alt me-2 text-danger"></i>Местоположение</h5>
+                    <p class="mb-2">{{ travel.location_name }}</p>
+                    {% if travel.latitude and travel.longitude %}
+                    <p class="text-muted small">
+                        <i class="fas fa-globe me-1"></i>
+                        {{ travel.latitude }}, {{ travel.longitude }}
+                    </p>
+                    <a href="https://www.google.com/maps?q={{ travel.latitude }},{{ travel.longitude }}" 
+                       target="_blank" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="fas fa-external-link-alt me-1"></i>Открыть на карте
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="mb-3"><i class="fas fa-star me-2 text-warning"></i>Оценки</h5>
+                    {% if travel.mobility_rating %}
+                    <div class="rating-bar">
+                        <span class="rating-bar-label">Передвижение</span>
+                        <div class="rating-bar-fill">
+                            <div style="width: {{ travel.mobility_rating|floatformat:0 }}0%"></div>
+                        </div>
+                        <span class="rating-bar-value">{{ travel.mobility_rating }}/5</span>
+                    </div>
+                    {% endif %}
+                    {% if travel.safety_rating %}
+                    <div class="rating-bar">
+                        <span class="rating-bar-label">Безопасность</span>
+                        <div class="rating-bar-fill">
+                            <div style="width: {{ travel.safety_rating|floatformat:0 }}0%"></div>
+                        </div>
+                        <span class="rating-bar-value">{{ travel.safety_rating }}/5</span>
+                    </div>
+                    {% endif %}
+                    {% if travel.population_rating %}
+                    <div class="rating-bar">
+                        <span class="rating-bar-label">Населённость</span>
+                        <div class="rating-bar-fill">
+                            <div style="width: {{ travel.population_rating|floatformat:0 }}0%"></div>
+                        </div>
+                        <span class="rating-bar-value">{{ travel.population_rating }}/5</span>
+                    </div>
+                    {% endif %}
+                    {% if travel.vegetation_rating %}
+                    <div class="rating-bar">
+                        <span class="rating-bar-label">Растительность</span>
+                        <div class="rating-bar-fill">
+                            <div style="width: {{ travel.vegetation_rating|floatformat:0 }}0%"></div>
+                        </div>
+                        <span class="rating-bar-value">{{ travel.vegetation_rating }}/5</span>
+                    </div>
+                    {% endif %}
+                    <hr>
+                    <div class="text-center">
+                        <strong>Общий балл:</strong>
+                        <span class="fs-4 text-primary ms-2">{{ travel.average_rating|floatformat:1 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'travel_like' travel.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn {% if is_liked %}btn-danger{% else %}btn-outline-danger{% endif %} btn-lg">
+                            <i class="fas fa-heart me-2"></i>
+                            {% if is_liked %}Нравится{% else %}Нравится{% endif %}
+                        </button>
+                    </form>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-outline-danger btn-lg">
+                        <i class="far fa-heart me-2"></i>Нравится
+                    </a>
+                    {% endif %}
+                    <div class="mt-2">
+                        <span class="text-muted">{{ like_count }} {{ like_count|pluralize:"лайк,лайка,лайков" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {% if user == travel.user %}
+            <div class="card">
+                <div class="card-body">
+                    <a href="{% url 'travel_edit' travel.pk %}" class="btn btn-warning w-100 mb-2">
+                        <i class="fas fa-edit me-1"></i>Редактировать
+                    </a>
+                    <a href="{% url 'travel_delete' travel.pk %}" class="btn btn-danger w-100">
+                        <i class="fas fa-trash me-1"></i>Удалить
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

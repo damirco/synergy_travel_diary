@@ -1,0 +1,66 @@
+{% extends 'diary/base.html' %}
+
+{% block title %}Уведомления - Дневник Путешествий{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container text-center">
+        <h1><i class="fas fa-bell me-2"></i>Уведомления</h1>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            {% if notifications %}
+            {% for notif in notifications %}
+            <a href="{% url 'notification_redirect' notif.pk %}" class="text-decoration-none">
+                <div class="card mb-3 {% if not notif.is_read %}border-warning{% endif %}">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="me-3">
+                            {% if notif.type == 'like' %}
+                            <i class="fas fa-heart fa-2x text-danger"></i>
+                            {% elif notif.type == 'comment' %}
+                            <i class="fas fa-comment fa-2x text-primary"></i>
+                            {% elif notif.type == 'message' %}
+                            <i class="fas fa-envelope fa-2x text-success"></i>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <p class="mb-1">
+                                <strong>{{ notif.from_user.get_full_name|default:notif.from_user.username }}</strong>
+                                {% if notif.type == 'like' %}
+                                    поставил лайк вашему путешествию
+                                {% elif notif.type == 'comment' %}
+                                    прокомментировал ваше путешествие
+                                {% elif notif.type == 'message' %}
+                                    отправил сообщение
+                                {% endif %}
+                            </p>
+                            {% if notif.travel %}
+                            <small class="text-muted">
+                                <i class="fas fa-suitcase-rolling me-1"></i>{{ notif.travel.title }}
+                            </small>
+                            {% endif %}
+                            {% if notif.text %}
+                            <p class="text-muted small mb-0 mt-1">«{{ notif.text|truncatewords:15 }}»</p>
+                            {% endif %}
+                            <small class="text-muted">{{ notif.created_at|date:"d.m.Y H:i" }}</small>
+                        </div>
+                        {% if not notif.is_read %}
+                        <span class="badge bg-warning rounded-circle" style="width: 12px; height: 12px;"></span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-bell-slash fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">Нет уведомлений</h4>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
